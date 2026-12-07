@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import shutil
 import sys
+import time
 from pathlib import Path
 
 SKILL_SRC = Path(__file__).resolve().parent.parent
@@ -64,22 +65,28 @@ def target_dir(agent: str, scope: str, project: Path) -> Path | None:
 def copy_skill(dest: Path, dry_run: bool, force: bool, link: bool) -> str:
     if dest.resolve() == SKILL_SRC.resolve():
         return "already installed here (source == target)"
+    backup_note = ""
     if dest.exists() or dest.is_symlink():
         if not force:
-            return f"exists, skipped (pass --force to replace): {dest}"
+            return f"exists, skipped (pass --force to replace; the old copy is kept as a timestamped backup): {dest}"
         if not dry_run:
-            if dest.is_symlink() or dest.is_file():
-                dest.unlink()
-            else:
-                shutil.rmtree(dest)
+            # Never delete an existing install: move it aside so --force is reversible.
+            stamp = time.strftime("%Y%m%d-%H%M%S")
+            backup = dest.with_name(dest.name + f".bak-{stamp}")
+            n = 1
+            while backup.exists() or backup.is_symlink():
+                backup = dest.with_name(dest.name + f".bak-{stamp}-{n}")
+                n += 1
+            dest.rename(backup)
+            backup_note = f" (previous copy backed up to {backup})"
     if dry_run:
-        return f"would {'link' if link else 'copy'} -> {dest}"
+        return f"would {'link' if link else 'copy'} -> {dest}" + (" (existing copy would be backed up first)" if force and (dest.exists() or dest.is_symlink()) else "")
     dest.parent.mkdir(parents=True, exist_ok=True)
     if link:
         dest.symlink_to(SKILL_SRC, target_is_directory=True)
-        return f"linked -> {dest}"
+        return f"linked -> {dest}{backup_note}"
     shutil.copytree(SKILL_SRC, dest, ignore=IGNORE)
-    return f"copied -> {dest}"
+    return f"copied -> {dest}{backup_note}"
 
 
 def apply_rules(agent: str, scope: str, project: Path, dry_run: bool) -> str | None:
