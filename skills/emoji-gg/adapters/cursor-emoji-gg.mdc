@@ -1,0 +1,16 @@
+---
+description: Find, preview, and download stickers, custom emojis, animated emotes, and emoji packs from emoji.gg. Use when the user asks for emoji.gg assets, Discord/Slack emojis or stickers, reaction images, or emoji packs.
+globs:
+alwaysApply: false
+---
+
+# emoji-gg
+
+When this rule applies, follow the emoji-gg skill:
+
+1. Read the skill instructions in the emoji-gg skill folder (`SKILL.md` under `.cursor/skills/emoji-gg/` or `~/.cursor/skills/emoji-gg/`). If no skill folder exists, use the workflow below directly.
+2. Search first with the bundled CLI: `python3 <skill-folder>/scripts/emoji_gg.py search "<query>" --type emoji --limit 12 --format md` (use `--type sticker` for stickers, `tag <tag>` for one-word themes, `packs "<query>"` for bundles).
+3. When the user should choose visually, generate a contact sheet (`--contact-sheet preview.html`) and present a short shortlist with name, format, animated/static, downloads, and detail-page link.
+4. Download through the CLI so `manifest.json` and `credits.md` are written with the files: `python3 <skill-folder>/scripts/emoji_gg.py download --query "<query>" --preset discord-emoji --details --out assets/emojis --contact-sheet`.
+5. Pick the preset for the destination: `discord-emoji`, `discord-sticker`, `slack`, `telegram`, `whatsapp`, `twitch`, `web`, or `original`. Verify with `verify --manifest <out>/manifest.json` and report file paths, sizes, and any limit warnings.
+6. Check each item's license before paid, commercial, or streaming use (Basic License = platforms where access is not charged; Basic with credits = also credit the author). Never bypass logins, paywalls, or download limits; keep downloads at or under 50 per run unless the user explicitly approves more.
