@@ -62,7 +62,7 @@ python3 skills/emoji-gg/scripts/emoji_gg.py verify --manifest assets/emojis/mani
 ## How it works
 
 - Primary source: emoji.gg HTML search/tag/detail pages (the full catalog). The official legacy API (`/api`, `/api/packs`, `/api?request=categories`) covers packs, categories, and a ~5,450-emoji subset. Full endpoint map: [`skills/emoji-gg/references/endpoints.md`](skills/emoji-gg/references/endpoints.md).
-- Polite by design: on-disk cache, 0.8s request pacing, bounded retries with backoff, `curl` fallback for this site's dropped connections, and a 50-download default cap per run.
+- Polite by design: on-disk cache, 0.8s request pacing, bounded retries with backoff, `curl` fallback for this site's dropped connections, and a 50-download default cap per run (packs included; larger packs report the truncation and need an explicit `--max-downloads` raise).
 - Downloads are validated (host allowlist + PNG/GIF/WEBP/JPEG magic bytes + size cap) and deduplicated by sha256. Nothing logs in, solves challenges, or bypasses paywalls or download limits.
 
 ## Licensing
