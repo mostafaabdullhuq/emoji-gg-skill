@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.cache/
+emoji-gg-downloads/
+.DS_Store
