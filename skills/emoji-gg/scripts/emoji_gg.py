@@ -889,6 +889,8 @@ def cmd_pack(client: Client, args) -> int:
         raise SkillError("No pack members found on the detail page or API. Open the pack page in a browser to check it still exists.")
     out_dir = Path(args.out) if args.out else Path("emoji-gg-downloads") / pack["slug"]
     downloaded, failures = [], []
+    if len(members) > args.max_downloads:
+        failures.append({"slug": pack["slug"], "error": f"pack has {len(members)} members; downloaded the first {args.max_downloads} (per-run cap). Raise --max-downloads only with the user's clear go-ahead."})
     for m in members[: args.max_downloads]:
         try:
             downloaded.append(download_item(client, m, out_dir, args.preset, args.size, int(args.max_mb * 1024 * 1024)))
@@ -1033,7 +1035,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--preset", choices=tuple(PRESETS), default="original")
     sp.add_argument("--size", type=int, default=None)
     sp.add_argument("--max-mb", type=float, default=15)
-    sp.add_argument("--max-downloads", type=int, default=100)
+    sp.add_argument("--max-downloads", type=int, default=50, help="Hard cap per run (default 50, same as download)")
     sp.add_argument("--zip", action="store_true")
     sp.add_argument("--contact-sheet", action="store_true")
     sp.add_argument("--format", choices=("json", "md"), default="json")
