@@ -144,4 +144,8 @@ with tempfile.TemporaryDirectory() as td:
     sheet = eg.contact_sheet([item], td / "sheet.html", "test")
     check("contact sheet embeds data uri", "data:image/png;base64," in sheet.read_text())
 
+parser = eg.build_parser()
+check("download cap default 50", parser.parse_args(["download", "--query", "x"]).max_downloads == 50)
+check("pack cap default 50", parser.parse_args(["pack", "1-x"]).max_downloads == 50)
+
 print("All offline tests passed.")
