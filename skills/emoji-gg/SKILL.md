@@ -1,0 +1,78 @@
+---
+name: emoji-gg
+description: "Find, preview, and download stickers, custom emojis, animated emotes, reaction images, and emoji packs from emoji.gg for Discord, Slack, Telegram, WhatsApp, Twitch, apps, and chats. Use when the user asks for emoji.gg assets, a Discord emoji or sticker, a custom emote, a Pepe/cat/anime/meme reaction, an emoji pack, or image assets with credits and platform-ready sizes. Triggers include: emoji.gg, sticker, emote, Discord emoji, Slack emoji, reaction sticker, emoji pack, animated emoji."
+license: MIT
+compatibility: "Python 3.9+ (standard library only). Optional: Pillow for resizing and platform presets; curl as a network fallback. Network access to emoji.gg and cdn3.emoji.gg."
+metadata:
+  version: 1.0.0
+  source: https://emoji.gg
+  repository: https://github.com/mostafaabdullhuq/emoji-gg-skill
+  verified: "2026-12-07"
+---
+
+# emoji.gg stickers & emojis
+
+Get the right sticker, emoji, or pack from emoji.gg, show it before committing when the user should choose, download it at a platform-ready size, and keep its credits and license with the files. Never hand back a bare image URL when the user asked for assets they can use.
+
+## Use the bundled CLI first
+
+- Locate this skill folder (the folder containing this SKILL.md) and run its script from there. Run `python3 scripts/emoji_gg.py --help` once if you are unsure of a flag.
+- Search before downloading. `python3 scripts/emoji_gg.py search "pepe thinking" --type emoji --limit 12 --format md`
+- Browse a known tag when the user names a theme. `python3 scripts/emoji_gg.py tag cat --type sticker --sort downloads --limit 12 --format md`
+- Get full metadata for one item before recommending it for anything commercial. `python3 scripts/emoji_gg.py detail 19599-kittenpray --format md`
+- Download with credits. `python3 scripts/emoji_gg.py download --query "cute cat" --type emoji --limit 6 --preset discord-emoji --details --out assets/emojis --contact-sheet --format md`
+- Download a whole pack. `python3 scripts/emoji_gg.py pack 216688-cats --zip --contact-sheet --format md`
+- Verify what landed. `python3 scripts/emoji_gg.py verify --manifest assets/emojis/manifest.json`
+- Read [references/endpoints.md](references/endpoints.md) when a command fails or the site layout seems to have changed. Read [references/licenses.md](references/licenses.md) before any paid, commercial, streaming, or marketplace use.
+
+## Choose the search that matches the ask
+
+- One-word theme (cat, pepe, anime, meme, cute, heart): use `tag`. Add `--sort downloads` for proven picks, `--sort animated` or `--animated` for moving reactions.
+- Multi-word idea (pepe thinking, cat dance, angry bunny): use `search`. Emoji search and sticker search are separate; pick `--type` from the user's platform (Discord stickers are larger than emojis; chat reactions are usually stickers).
+- A named pack or bundle: use `packs "query"` to find it, then `pack <id-slug>` to download its members.
+- The user pasted an emoji.gg URL, a CDN image URL, or an id-slug like `19599-kittenpray`: use `detail` or `download <target>` directly. Do not search again.
+- Animated only: pass `--animated`. Static only: filter the JSON output on `"animated": false`. Prefer GIF for Discord/Slack animation; Telegram animated stickers need WEBM/TGS, which this skill does not convert, so say so and offer the static or GIF version instead.
+- Ask one short question only when a missing choice changes the result: platform, animated or static, or how many. Otherwise default to 12 candidates, downloads-sorted when the user has no style preference.
+
+## Preview before downloading when the user should choose
+
+- Generate a contact sheet and show it: add `--contact-sheet preview.html` to `search`/`tag`, or `--contact-sheet` to `download`/`pack`. The sheet uses a checkerboard so transparency is visible.
+- Present a short shortlist, not a dump: name, format, animated or static, download count, and the detail page link. Download counts are a popularity signal, not a quality guarantee.
+- If the user says "just get me some", skip the preview round-trip: download the top matches, then show the downloaded contact sheet with the files.
+- Never claim an asset is transparent, animated, or a specific size without checking. The manifest records `has_alpha`, dimensions, and bytes after download; use those values.
+
+## Download like a professional
+
+- Always download through the CLI so `manifest.json` and `credits.md` are written next to the files. Keep them with the assets in the project; they carry the creator, source page, license, and Discord/Slack-safe names.
+- Pick the preset for the destination platform: `discord-emoji` (128x128), `discord-sticker` (320x320), `slack` (128x128), `telegram` (512 PNG), `whatsapp` (512 WEBP), `twitch` (112 PNG), `web` (256), or `original`. See [references/platform-sizes.md](references/platform-sizes.md).
+- Resizing needs Pillow. If it is missing, the CLI keeps the original and warns; tell the user the exact install line (`pip install Pillow`) instead of silently shipping the wrong size.
+- Respect the run cap: 50 downloads per run by default. For more, get the user's explicit go-ahead first, then raise `--max-downloads`. Never scrape the whole site or a whole tag archive.
+- For a production app or website, self-host the downloaded files. Do not hotlink cdn3.emoji.gg in shipped code; keep the CDN URL in the manifest as provenance only.
+- After downloading, report: file paths, count, preset applied, any size-limit warnings, and the manifest/credits locations. Then give the platform upload steps in one short block (Discord: Server Settings → Emoji/Stickers → Upload; Slack: workspace → Customize → Add emoji; Telegram/WhatsApp: use a sticker-pack bot/app with the 512px files).
+
+## Discord shortcuts worth offering
+
+- If the server has the emoji.gg Discord bot, the detail output includes a ready command like `/add type:emoji id:png:19599-kittenpray`. Offer it as the fastest path; the user runs it in Discord.
+- For embeds in docs or READMEs, use the `markdown` or `html` field from the manifest; both link back to the detail page, which keeps attribution intact.
+- Discord/Slack names must be lowercase with underscores, max 32 characters. Use `discord_name` / `slack_name` from the manifest instead of inventing names.
+
+## Licensing guardrails (do not skip)
+
+- Check the license on the detail page (`detail` command, or `--details` on download) before recommending an asset. Two common cases: **Basic License** allows use on Discord, Slack, and other platforms where access to the emoji is not charged. **Basic with credits License** adds a duty to credit the original author; the generated `credits.md` satisfies this when kept with the assets, and the user should also credit in-product where the asset is displayed.
+- Paid, commercial, streaming, merch, or app-store use needs more than the basic grant. Say so plainly, point to the detail page and the emoji.gg Marketplace (premium emotes licensed for streaming), and do not present a basic-license asset as cleared for that use.
+- Marketplace/premium assets and the official pack ZIP are login- or purchase-gated. Never bypass a login, paywall, or download limit. Pack members are public images, so `pack` downloads them individually and zips locally; tell the user the official ZIP needs their emoji.gg login if they want that exact file.
+- Do not use emoji.gg API data to build a competing emoji directory or listing site; the developer API agreement allows extending the service, not replicating it. Building a bot, an app feature, or a sticker set for a community is extending it.
+- Content is community-uploaded. If a creator or emoji.gg asks for removal (DMCA: https://emoji.gg/content), remove the asset and its manifest entry. Flag obvious trademark/character IP (anime, games, brands) when the use is commercial.
+
+## When the CLI cannot reach the site
+
+- emoji.gg sometimes drops connections under bursts. The CLI already caches, paces requests, retries with backoff, accepts complete partial bodies, and falls back to system `curl`. If it still fails, wait a minute and retry once with `--delay 1.5`. Do not loop aggressively.
+- Browser fallback: open `https://emoji.gg/search?q=<query>` (emojis), `https://emoji.gg/search/stickers?q=<query>`, or `https://emoji.gg/emojis/<tag>` / `https://emoji.gg/stickers/<tag>`, pick items from their detail pages (`/emoji/<id-slug>`, `/sticker/<id-slug>`), and download the `https://cdn3.emoji.gg/emojis/...` or `.../stickers/...` image shown there. Record the same manifest fields by hand.
+- No-shell fallback: give the user the search URL, the top detail-page links, and the markdown embeds, with the exact clicks to download (open detail page → Download). Say clearly that files were not downloaded for them.
+- If results come back empty, broaden in this order: shorter query → single tag → `tag animated` or `tag cute` with `--sort downloads`. Report what was tried instead of inventing results.
+
+## Output shape
+
+- Lead with the result: the shortlist or the downloaded files, with the contact sheet when there is one.
+- Keep the asset facts the user acts on exact: name, slug, format, animated, size after preset, license, and file path. No invented download counts or licenses; unknown stays "see detail page".
+- End with the one next step that matters: pick from the sheet, upload steps for their platform, or the license decision they need to make.
